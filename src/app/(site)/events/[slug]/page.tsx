@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: event.title,
     description: event.summary,
     path: `/events/${event.slug}`,
-    image: `/events/${event.slug}/opengraph-image`,
+    hasOwnImage: true,
   });
 }
 
@@ -50,7 +50,8 @@ function eventStructuredData(event: EventItem) {
         startDate: schemaDate(event),
         eventStatus: "https://schema.org/EventScheduled",
         eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-        image: [event.cover ? absoluteUrl(event.cover) : `${url}/opengraph-image`],
+        // Real photo when there is one; otherwise the site-wide share card (stable URL, no hash).
+        image: [absoluteUrl(event.cover || "/opengraph-image")],
         location: {
           "@type": "Place",
           name: event.venue || "Bishkek",

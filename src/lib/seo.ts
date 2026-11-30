@@ -12,8 +12,12 @@ interface PageMetaInput {
   description: string;
   /** Path of the page, e.g. "/events". Becomes the canonical URL. */
   path: string;
-  /** Share image path; defaults to the site-wide card. */
-  image?: string;
+  /**
+   * True when the route has its own opengraph-image file (e.g. events/[slug]).
+   * Next.js then injects the image itself — its production URL carries a hash
+   * suffix, so it must not be hardcoded here.
+   */
+  hasOwnImage?: boolean;
 }
 
 /**
@@ -21,9 +25,10 @@ interface PageMetaInput {
  * Open Graph and Twitter cards. Share images come from the
  * opengraph-image files (app/opengraph-image.tsx and per-event images).
  */
-export function pageMeta({ title, description, path, image }: PageMetaInput): Metadata {
+export function pageMeta({ title, description, path, hasOwnImage = false }: PageMetaInput): Metadata {
   const fullTitle = `${title} · ${SITE_NAME}`;
-  const ogImage = image ? { ...DEFAULT_OG_IMAGE, url: image, alt: fullTitle } : DEFAULT_OG_IMAGE;
+  const images = hasOwnImage ? {} : { images: [DEFAULT_OG_IMAGE] };
+  const twitterImages = hasOwnImage ? {} : { images: [DEFAULT_OG_IMAGE.url] };
   return {
     title,
     description,
@@ -35,9 +40,9 @@ export function pageMeta({ title, description, path, image }: PageMetaInput): Me
       url: path,
       title: fullTitle,
       description,
-      images: [ogImage],
+      ...images,
     },
-    twitter: { card: "summary_large_image", title: fullTitle, description, images: [ogImage.url] },
+    twitter: { card: "summary_large_image", title: fullTitle, description, ...twitterImages },
   };
 }
 
