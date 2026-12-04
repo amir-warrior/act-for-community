@@ -6,10 +6,10 @@ import { PageHero } from "@/components/ui/PageHero";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/Reveal";
 import { SpotlightCard, type IconName } from "@/components/sections/SpotlightCard";
-import { HelpApply } from "@/components/forms/HelpApply";
+import { ApplicationForm } from "@/components/forms/ApplicationForm";
 import { InstagramIcon, TelegramIcon } from "@/components/ui/BrandIcons";
 import { getSettings } from "@/lib/content";
-import { contactLinks, safeFormUrl } from "@/lib/links";
+import { contactLinks } from "@/lib/links";
 
 export const metadata: Metadata = pageMeta({
   title: "Ask for help",
@@ -30,16 +30,14 @@ const STEPS = [
 ];
 
 const PRIVACY = [
-  { Icon: Lock, text: "Your application goes straight to a private Google Form. This website doesn't receive or store anything you send." },
+  { Icon: Lock, text: "Your application is stored in a private, protected database. It is never shown on this website." },
   { Icon: UserCheck, text: "Only Act for Community's authorised core team can see responses." },
   { Icon: EyeOff, text: "We never publish names, photos or stories without your clear permission." },
   { Icon: Trash2, text: "You can ask us to delete your application at any time." },
 ];
 
 export default function HelpPage() {
-  const { forms, contacts } = getSettings();
-  const links = contactLinks(contacts);
-  const formUrl = safeFormUrl(forms.helpFormUrl);
+  const links = contactLinks(getSettings().contacts);
 
   return (
     <>
@@ -112,10 +110,10 @@ export default function HelpPage() {
             <div className="h-full rounded-[2rem] bg-sky/60 p-7 ring-1 ring-brand-100 sm:p-10">
               <h2 className="text-2xl font-semibold tracking-tight sm:text-4xl">Apply for support</h2>
               <p className="mt-3 max-w-lg leading-relaxed text-ink-soft">
-                Please read and confirm the consent below. The form opens in a new tab and goes directly to our core team.
+                Fill in the short form below and confirm the consent. Your request goes directly to our core team.
               </p>
               <div className="mt-8">
-                <HelpApply url={formUrl} instagramHref={links.instagram?.href} />
+                <ApplicationForm kind="help" />
               </div>
 
               <div className="mt-8 border-t border-ink/10 pt-6">
