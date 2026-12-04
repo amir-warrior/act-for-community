@@ -2,11 +2,23 @@
 
 import { HONEYPOT_FIELD, parseApplication, type Application, type FieldErrors } from "@/lib/applications";
 
+/** What the visitor typed, sent back so the form can refill itself after an error. */
+export type SubmittedValues = Partial<Record<"name" | "contact" | "age" | "message" | "consent", string>>;
+
 export type SubmitState =
   | { status: "idle" }
   | { status: "success" }
-  | { status: "invalid"; errors: FieldErrors }
-  | { status: "error"; message: string };
+  | { status: "invalid"; errors: FieldErrors; values: SubmittedValues }
+  | { status: "error"; message: string; values: SubmittedValues };
+
+function submittedValues(form: FormData): SubmittedValues {
+  const values: SubmittedValues = {};
+  for (const key of ["name", "contact", "age", "message", "consent"] as const) {
+    const value = form.get(key);
+    if (typeof value === "string") values[key] = value;
+  }
+  return values;
+}
 
 const GENERIC_ERROR = "We couldn't send your application right now. Please try again in a minute or message us on Instagram.";
 
@@ -56,8 +68,8 @@ export async function submitApplication(_prev: SubmitState, form: FormData): Pro
   if (form.get(HONEYPOT_FIELD)) return { status: "success" };
 
   const parsed = parseApplication(form);
-  if (!parsed.ok) return { status: "invalid", errors: parsed.errors };
+  if (!parsed.ok) return { status: "invalid", errors: parsed.errors, values: submittedValues(form) };
 
   const saved = await insertApplication(parsed.data);
-  return saved ? { status: "success" } : { status: "error", message: GENERIC_ERROR };
+  return saved ? { status: "success" } : { status: "error", message: GENERIC_ERROR, values: submittedValues(form) };
 }

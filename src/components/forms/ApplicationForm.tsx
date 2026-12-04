@@ -32,6 +32,8 @@ export function ApplicationForm({ kind }: { kind: ApplicationKind }) {
   const uid = useId();
   const copy = COPY[kind];
   const errors = state.status === "invalid" ? state.errors : {};
+  // React clears the form after each submit; refill it with what was typed.
+  const values = state.status === "invalid" || state.status === "error" ? state.values : {};
 
   if (state.status === "success") {
     return (
@@ -67,14 +69,14 @@ export function ApplicationForm({ kind }: { kind: ApplicationKind }) {
           <label htmlFor={id("name")} className="text-sm font-bold">
             Your name
           </label>
-          <input id={id("name")} name="name" required maxLength={LIMITS.name} autoComplete="name" className={fieldClasses} {...errorProps("name")} />
+          <input id={id("name")} name="name" defaultValue={values.name} required maxLength={LIMITS.name} autoComplete="name" className={fieldClasses} {...errorProps("name")} />
           {errorText("name")}
         </div>
         <div>
           <label htmlFor={id("age")} className="text-sm font-bold">
             Age <span className="font-medium text-ink-soft">(optional)</span>
           </label>
-          <input id={id("age")} name="age" inputMode="numeric" maxLength={3} className={fieldClasses} {...errorProps("age")} />
+          <input id={id("age")} name="age" defaultValue={values.age} inputMode="numeric" maxLength={3} className={fieldClasses} {...errorProps("age")} />
           {errorText("age")}
         </div>
       </div>
@@ -86,6 +88,7 @@ export function ApplicationForm({ kind }: { kind: ApplicationKind }) {
         <input
           id={id("contact")}
           name="contact"
+          defaultValue={values.contact}
           required
           maxLength={LIMITS.contact}
           placeholder="Phone, Telegram, Instagram or email"
@@ -103,6 +106,7 @@ export function ApplicationForm({ kind }: { kind: ApplicationKind }) {
         <textarea
           id={id("message")}
           name="message"
+          defaultValue={values.message}
           rows={kind === "help" ? 5 : 3}
           required={kind === "help"}
           maxLength={LIMITS.message}
@@ -119,6 +123,7 @@ export function ApplicationForm({ kind }: { kind: ApplicationKind }) {
               <input
                 type="checkbox"
                 name="consent"
+                defaultChecked={values.consent === "on"}
                 className="peer size-6 cursor-pointer appearance-none rounded-lg border-2 border-ink/25 bg-white transition-colors checked:border-brand-600 checked:bg-brand-600 focus-visible:outline-3 focus-visible:outline-brand-400"
                 {...errorProps("consent")}
               />
